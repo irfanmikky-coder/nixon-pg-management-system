@@ -1,0 +1,17 @@
+{
+  "name": "nixon-pg",
+  "version": "1.0.0",
+  "description": "Nixon PG - Single Property Room Booking and Management System",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "start:backend": "npm start --prefix backend",
+    "build:frontend": "npm run build --prefix frontend",
+    "seed": "npm run seed --prefix backend",
+    "seed:demo": "npm run seed:demo --prefix backend",
+    "seed:reset": "npm run seed:reset --prefix backend",
+    "test": "npm test --prefix backend"
+  }
+}
