@@ -38,6 +38,32 @@ NIXON PG is built for one physical PG building, not a multi-property marketplace
 
 The seeded building configuration contains 5 floors, 25 rooms, and 80 beds. Rooms support AC and non-AC options, with sharing capacities of 2, 3, 4, or 5.
 
+## Application Screenshots
+
+The following screenshots show the public experience and the main customer and admin workflows. The resident allocation example has been redacted before publication.
+
+### Public experience
+
+![NIXON PG public homepage](docs/01-public-homepage.webp)
+
+![NIXON PG sign-in page](docs/02-login-page.webp)
+
+### Customer portal
+
+![Customer dashboard](docs/03-customer-dashboard.webp)
+
+### Admin portal
+
+![Admin dashboard](docs/04-admin-dashboard.webp)
+
+![Room management](docs/05-room-management.webp)
+
+![Bed management](docs/06-bed-management.webp)
+
+![Bed allocations with personal details redacted](docs/07-bed-allocations-redacted.webp)
+
+---
+
 ## Key Features
 
 ### Customer experience
