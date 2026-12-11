@@ -266,6 +266,7 @@ Useful starting points:
 - [Testing Guide](docs/21_TESTING_GUIDE.md)
 - [Setup and Installation](docs/22_SETUP_AND_INSTALLATION.md)
 - [Environment Variables](docs/23_ENVIRONMENT_VARIABLES.md)
+- [Project Ownership](docs/25_PROJECT_OWNERSHIP.md)
 - [End-to-End Verification](docs/29_END_TO_END_VERIFICATION.md)
 - [Final Production Audit](docs/30_FINAL_PRODUCTION_AUDIT.md)
 
