@@ -171,8 +171,8 @@ Create local environment files from the examples:
 
 **Windows PowerShell**
 ```powershell
-Copy-Item backend\\.env.example backend\\.env
-Copy-Item frontend\\.env.example frontend\\.env
+Copy-Item backend\.env.example backend\.env
+Copy-Item frontend\.env.example frontend\.env
 ```
 
 **macOS / Linux**
