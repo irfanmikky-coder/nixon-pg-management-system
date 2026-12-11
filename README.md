@@ -1,11 +1,13 @@
 # NIXON PG — Room Booking & Property Management System
 
-A full-stack web application for managing a single Paying Guest (PG) property. NIXON PG brings room discovery, bed availability, booking requests, resident records, rent collection, expenses, and maintenance workflows into one system.
+NIXON PG is a full-stack web application for managing a single Paying Guest (PG) property. It brings room discovery, bed availability, booking requests, resident records, rent collection, expenses, and maintenance workflows into one system.
 
 > **Project type:** Individually developed full-stack project  
 > **Developer:** Vanipenta Irfan  
-> **Scope:** One PG property · 5 floors · 25 rooms · 80 beds  
-> **Application roles:** `ADMIN` and `CUSTOMER`
+> **Property scope:** 1 PG building · 5 floors · 25 rooms · 80 beds  
+> **User roles:** `ADMIN` and `CUSTOMER`
+
+This repository contains the application source code and technical documentation. The project is intended to be run locally; a hosted demo is not currently provided.
 
 ---
 
@@ -16,31 +18,33 @@ A full-stack web application for managing a single Paying Guest (PG) property. N
 - [Technology Stack](#technology-stack)
 - [Application Architecture](#application-architecture)
 - [Project Structure](#project-structure)
-- [Run Locally](#run-locally)
-- [Testing](#testing)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Run the Application](#run-the-application)
+- [Testing and Verification](#testing-and-verification)
 - [Security](#security)
 - [Documentation](#documentation)
 - [Project Ownership](#project-ownership)
-- [Current Project Status](#current-project-status)
+- [Project Status](#project-status)
 
 ---
 
 ## Overview
 
-NIXON PG is designed for one physical PG building rather than a multi-property marketplace. It provides two role-based experiences:
+NIXON PG is built for one physical PG building, not a multi-property marketplace. It provides two role-based experiences:
 
-- **Customer portal:** Explore rooms, check bed-level availability, submit booking requests, and view personal allocations and rent information.
-- **Admin portal:** Manage the building, rooms, beds, residents, booking approvals, rent, payments, expenses, maintenance, and reports.
+- **Customer portal:** Browse rooms, check bed-level availability, submit booking requests, and view personal allocations and rent information.
+- **Admin portal:** Manage floors, rooms, beds, residents, booking approvals, rent, payments, expenses, maintenance, and reports.
 
-The building seed configuration contains 5 floors, 25 rooms, and 80 beds. Room configurations support AC/non-AC options and sharing capacities of 2, 3, 4, or 5.
+The seeded building configuration contains 5 floors, 25 rooms, and 80 beds. Rooms support AC and non-AC options, with sharing capacities of 2, 3, 4, or 5.
 
 ## Key Features
 
 ### Customer experience
-- Browse rooms and filter by floor, AC/non-AC, sharing capacity, and rent.
-- View room and bed-level availability.
+- Browse and filter rooms by floor, AC/non-AC, sharing capacity, and rent.
+- View room and individual bed availability.
 - Submit booking requests and track or cancel pending requests.
-- View personal allocation, rent bills, and payment history.
+- View personal allocations, rent bills, and payment history.
 
 ### Admin management
 - Manage floors, rooms, beds, and room pricing.
@@ -54,7 +58,7 @@ The building seed configuration contains 5 floors, 25 rooms, and 80 beds. Room c
 ### Availability and business rules
 - Centralized availability calculations based on active allocations.
 - Bed statuses include `AVAILABLE`, `FULL`, `MAINTENANCE`, and `INACTIVE`.
-- Allocation workflows are designed to prevent conflicting bed assignments.
+- Allocation workflows include safeguards against conflicting bed assignments.
 - Rent workflows include duplicate-generation and overpayment safeguards.
 
 ## Technology Stack
@@ -71,7 +75,7 @@ The building seed configuration contains 5 floors, 25 rooms, and 80 beds. Room c
 
 ## Application Architecture
 
-The application uses a React frontend that communicates with a modular Express REST API. The backend uses Mongoose to interact with MongoDB.
+The React frontend communicates with a modular Express REST API. The backend uses Mongoose to interact with MongoDB.
 
 ```text
 Browser
@@ -94,7 +98,7 @@ Mongoose
 MongoDB
 ```
 
-The application has two authorization roles: `ADMIN` and `CUSTOMER`. Authentication uses JWT stored in HttpOnly cookies, with Bearer-token support for API tools.
+Authentication uses JWTs stored in HttpOnly cookies, with Bearer-token support for API tools. Access is separated between the `ADMIN` and `CUSTOMER` roles.
 
 ## Project Structure
 
@@ -135,7 +139,7 @@ NIXON-PG/
 └── README.md
 ```
 
-## Run Locally
+## Getting Started
 
 ### Prerequisites
 
@@ -143,7 +147,7 @@ NIXON-PG/
 - npm 10 or later
 - MongoDB Community Server, or a MongoDB Atlas connection string
 
-### 1. Get the source code
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/irfanmikky-coder/nixon-pg-management-system.git
@@ -152,22 +156,22 @@ cd nixon-pg-management-system
 
 ### 2. Install dependencies
 
-From the project root:
+Run this command from the project root:
 
 ```bash
 npm run install:all
 ```
 
-Alternatively, install each application separately:
+Alternatively, install the frontend and backend dependencies separately:
 
 ```bash
 npm install --prefix backend
 npm install --prefix frontend
 ```
 
-### 3. Configure environment variables
+## Environment Configuration
 
-Create local environment files from the examples:
+Create local environment files from the example files.
 
 **Windows PowerShell**
 ```powershell
@@ -181,47 +185,64 @@ cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-Set the required backend values in `backend/.env`, including your MongoDB connection string and a strong JWT secret. Configure the initial admin values as described in the environment example and [environment variables guide](docs/23_ENVIRONMENT_VARIABLES.md).
+Configure the values in `backend/.env`:
 
-Keep real `.env` files and credentials private. Do not commit secrets to Git.
+- `MONGODB_URI`: your local MongoDB URI or MongoDB Atlas connection string.
+- `JWT_SECRET`: a strong, random secret (at least 32 characters for production).
+- `CLIENT_URL`: the frontend origin, normally `http://localhost:5173` for local development.
+- `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`: credentials for the initial admin account created by the seed command.
 
-### 4. Seed the database
+The frontend example uses `VITE_API_BASE_URL=/api` for the Vite development proxy.
+
+**Keep real `.env` files and credentials private. Never commit secrets to Git.**
+
+## Run the Application
+
+### 1. Seed the database
+
+From the project root:
 
 ```bash
 npm run seed
 ```
 
-The standard seed creates the building structure (5 floors, 25 rooms, and 80 beds) and the initial admin account. Optional fictional demo data can be added with:
+The standard seed creates the building structure (5 floors, 25 rooms, and 80 beds) and the initial admin account.
+
+Optional fictional demo data can be added with:
 
 ```bash
 npm run seed:demo
 ```
 
-### 5. Start the applications
+### 2. Start the backend
 
-Open two terminals from the project root.
+Open a terminal at the project root:
 
-**Terminal 1 — Backend API**
 ```bash
 npm run dev:backend
 ```
 
-**Terminal 2 — Frontend**
+The backend API runs on `http://localhost:5000`.
+
+### 3. Start the frontend
+
+Open a second terminal at the project root:
+
 ```bash
 npm run dev:frontend
 ```
 
-The configured local development ports are:
-- Frontend: `http://localhost:5173`
-- Backend API: `http://localhost:5000`
+The Vite development server runs on `http://localhost:5173`.
 
-### 6. Build the frontend
+### 4. Build the frontend
+
+To verify the frontend production build:
 
 ```bash
 npm run build:frontend
 ```
 
-## Testing
+## Testing and Verification
 
 Run the backend automated test suite from the project root:
 
@@ -231,12 +252,12 @@ npm test
 
 The backend tests use Node.js's built-in test runner, Supertest, and mongodb-memory-server for isolated test database execution.
 
-The project verification records document:
+The project verification documents record:
 - **20/20** backend automated integration tests passing.
 - **27/27** live API and business-rule verification assertions passing during the documented MongoDB Atlas verification.
-- Successful frontend production build.
+- A successful frontend production build.
 
-See [End-to-End Verification](docs/29_END_TO_END_VERIFICATION.md) for the recorded verification details. Re-run the commands above in your own environment to confirm the current checkout.
+These are results recorded during the documented verification runs, not a claim that the checks have been re-run on every checkout. See [End-to-End Verification](docs/29_END_TO_END_VERIFICATION.md) for details.
 
 ## Security
 
@@ -276,13 +297,15 @@ NIXON PG was independently designed and developed by **Vanipenta Irfan**.
 
 Individual project work included frontend development, REST API implementation, database integration, authentication and authorization, room and bed management workflows, rent and payment features, testing, and technical documentation.
 
-## Current Project Status
+See [Project Ownership](docs/25_PROJECT_OWNERSHIP.md) for the project scope and contribution summary.
+
+## Project Status
 
 - Core frontend and backend features are implemented.
-- Backend automated tests and frontend build have been run successfully, as recorded in the project verification documents.
+- Backend automated tests and the frontend build have passed in the documented verification runs.
 - MongoDB Atlas seeding and live API verification are documented.
-- The production-readiness audit is documented; automated Chrome DevTools UI inspection was still pending the manual browser walkthrough at the time of that audit.
-- The project is intended to be run locally using the instructions above. No hosted demo is provided in this README.
+- The production-readiness audit records that an interactive Chrome DevTools UI inspection was not executed; a manual browser walkthrough remains advisable before any public launch.
+- The project is documented for local setup. No hosted demo is currently provided.
 
 ---
 
