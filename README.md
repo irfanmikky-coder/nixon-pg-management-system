@@ -1,191 +1,339 @@
-# NIXON PG – Single Property Room Booking & Management System
+# NIXON PG — Room Booking & Property Management System
 
-**NIXON PG** is a full-stack, production-minded web application built exclusively for **one physical Paying Guest (PG) building: Nixon PG** (5 Floors, 25 Rooms, 80 Beds). It provides a public discovery portal, a Customer self-service portal, and a comprehensive Admin management dashboard backed by Node.js, Express.js, MongoDB (Mongoose), and React.
+NIXON PG is a full-stack web application for managing a single Paying Guest (PG) property. It brings room discovery, bed availability, booking requests, resident records, rent collection, expenses, and maintenance workflows into one system.
 
----
+> **Project type:** Individually developed full-stack project  
+> **Developer:** Vanipenta Irfan  
+> **Property scope:** 1 PG building · 5 floors · 25 rooms · 80 beds  
+> **User roles:** `ADMIN` and `CUSTOMER`
 
-## Screenshots
-
-> **Note:** Placeholder references below can be replaced with live UI screenshots once captured during local demonstration.
->
-> - Public Home & Live Availability Overview (`docs/screenshots/home-placeholder.png`)
-> - Room Browser & Bed-Level Grid (`docs/screenshots/rooms-placeholder.png`)
-> - Admin Analytics Dashboard (`docs/screenshots/admin-dashboard-placeholder.png`)
+This repository contains the application source code and technical documentation. The project is intended to be run locally; a hosted demo is not currently provided.
 
 ---
 
-## Main Features
+## Table of Contents
 
-- **Single-Property Focus:** Strictly tailored to Nixon PG with **2 roles only (`ADMIN` and `CUSTOMER`)**—no multi-PG marketplace or extra staff roles.
-- **Fixed Building Architecture:** 5 floors (`101–105` through `501–505`), 25 rooms, and 80 beds (`2 + 2 + 3 + 4 + 5 = 16 beds/floor`).
-- **Real-Time Bed-Level Availability:** Single centralized `availabilityService` computes `totalBeds`, `occupiedBeds`, `reservedBeds`, `availableBeds`, and `AVAILABLE | FULL | MAINTENANCE | INACTIVE` statuses from active `Allocation` records.
-- **Role-Based Authentication & Security:** `bcryptjs` password hashing, JWT inside `HttpOnly` cookies (with Bearer fallback for API tools), `Helmet`, `CORS`, rate limiting, `express-validator`, and MongoDB operator sanitization.
-- **Customer Portal:** Browse rooms with AC/Non-AC, sharing (`2/3/4/5`), floor, and rent filters; inspect bed-level availability; submit booking requests; track or cancel pending requests; view personal allocations, rent bills, and payment receipts.
-- **Admin Portal:** Complete CRUD for Floors, Rooms (including AC/Non-AC, pricing, and photo uploads), Beds, Students (with private ID document storage), Booking Approvals (atomic bed allocation), Bed Vacating, Monthly Rent Generation, Manual Payment Recording, Expenses, Maintenance, Reports, and Recharts Analytics.
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Technology Stack](#technology-stack)
+- [Application Architecture](#application-architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Environment Configuration](#environment-configuration)
+- [Run the Application](#run-the-application)
+- [Testing and Verification](#testing-and-verification)
+- [Security](#security)
+- [Documentation](#documentation)
+- [Project Ownership](#project-ownership)
+- [Project Status](#project-status)
 
 ---
+
+## Overview
+
+NIXON PG is built for one physical PG building, not a multi-property marketplace. It provides two role-based experiences:
+
+- **Customer portal:** Browse rooms, check bed-level availability, submit booking requests, and view personal allocations and rent information.
+- **Admin portal:** Manage floors, rooms, beds, residents, booking approvals, rent, payments, expenses, maintenance, and reports.
+
+The seeded building configuration contains 5 floors, 25 rooms, and 80 beds. Rooms support AC and non-AC options, with sharing capacities of 2, 3, 4, or 5.
+
+## Application Screenshots
+
+The following screenshots show the public experience and the main customer and admin workflows. The resident allocation example has been redacted before publication.
+
+### Public experience
+
+![NIXON PG public homepage](docs/01-public-homepage.webp)
+
+![NIXON PG sign-in page](docs/02-login-page.webp)
+
+### Customer portal
+
+![Customer dashboard](docs/03-customer-dashboard.webp)
+
+### Admin portal
+
+![Admin dashboard](docs/04-admin-dashboard.webp)
+
+![Room management](docs/05-room-management.webp)
+
+![Bed management](docs/06-bed-management.webp)
+
+![Bed allocations with personal details redacted](docs/07-bed-allocations-redacted.webp)
+
+---
+
+## Key Features
+
+### Customer experience
+- Browse and filter rooms by floor, AC/non-AC, sharing capacity, and rent.
+- View room and individual bed availability.
+- Submit booking requests and track or cancel pending requests.
+- View personal allocations, rent bills, and payment history.
+
+### Admin management
+- Manage floors, rooms, beds, and room pricing.
+- Manage resident records and booking requests.
+- Approve booking requests and allocate beds.
+- Vacate beds and maintain occupancy records.
+- Generate monthly rent records and record payments.
+- Track expenses and maintenance.
+- View dashboards, reports, and analytics.
+
+### Availability and business rules
+- Centralized availability calculations based on active allocations.
+- Bed statuses include `AVAILABLE`, `FULL`, `MAINTENANCE`, and `INACTIVE`.
+- Allocation workflows include safeguards against conflicting bed assignments.
+- Rent workflows include duplicate-generation and overpayment safeguards.
 
 ## Technology Stack
 
-| Layer | Technologies |
+| Area | Technologies |
 |---|---|
-| **Frontend** | React 18, JavaScript, Vite, React Router DOM, Axios, Lucide React, Recharts, CSS3 |
-| **Backend** | Node.js, Express.js, JavaScript, Mongoose, `bcryptjs`, `jsonwebtoken`, `express-validator`, `helmet`, `cors`, `morgan`, `multer`, `express-rate-limit`, `cookie-parser` |
-| **Database** | MongoDB (Local / MongoDB Atlas) + `mongodb-memory-server` for isolated automated testing |
-| **Testing** | Node.js native test runner (`node --test`), `supertest`, Postman collection |
+| Frontend | React 18, JavaScript, Vite, React Router, Axios, Recharts, Lucide React, CSS |
+| Backend | Node.js, Express.js, JavaScript |
+| Database | MongoDB, Mongoose |
+| Authentication | JSON Web Tokens (JWT), HttpOnly cookies, bcryptjs |
+| Security and validation | Helmet, CORS, express-rate-limit, express-validator, MongoDB sanitization |
+| File handling | Multer |
+| Testing | Node.js test runner, Supertest, mongodb-memory-server |
 
----
+## Application Architecture
 
-## Architecture & Folder Structure
+The React frontend communicates with a modular Express REST API. The backend uses Mongoose to interact with MongoDB.
+
+```text
+Browser
+  |
+  v
+React + Vite frontend
+  |
+  | HTTP requests (Axios)
+  v
+Express REST API
+  |
+  +--> Authentication and role middleware
+  |
+  +--> Controllers and services
+  |
+  v
+Mongoose
+  |
+  v
+MongoDB
+```
+
+Authentication uses JWTs stored in HttpOnly cookies, with Bearer-token support for API tools. Access is separated between the `ADMIN` and `CUSTOMER` roles.
+
+## Project Structure
 
 ```text
 NIXON-PG/
-├── frontend/                   # React + Vite frontend application
+├── frontend/
 │   ├── src/
-│   │   ├── components/common/  # Reusable UI components (DataTable, Modal, RoomCard, etc.)
-│   │   ├── context/            # AuthContext (HttpOnly cookie session) & ToastContext
-│   │   ├── layouts/            # PublicLayout & PortalLayout
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── layouts/
 │   │   ├── pages/
-│   │   │   ├── public/         # Home, About, Facilities, Rooms, RoomDetail, Contact
-│   │   │   ├── auth/           # Shared LoginPage & Customer RegisterPage
-│   │   │   ├── customer/       # CustomerDashboard, Bookings, History, Profile
-│   │   │   └── admin/          # AdminDashboard + 12 management pages
-│   │   ├── routes/             # ProtectedRoute (role guard)
-│   │   ├── services/           # Axios API client
-│   │   └── styles/             # Global CSS design system
-│   ├── .env.example
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend/                    # Node.js + Express + Mongoose REST API
-│   ├── config/                 # environment.js & db.js
-│   ├── controllers/            # Route handlers (12 controllers)
-│   ├── middleware/             # authMiddleware, roleMiddleware, validate, security, upload, error
-│   ├── models/                 # 11 Mongoose schemas with indexes
-│   ├── routes/                 # Modular REST routers
-│   ├── seeders/                # Idempotent building, Admin, and optional demo seeders
-│   ├── services/               # availabilityService, allocationService, rentService, dashboardService
-│   ├── tests/                  # Automated integration tests & Postman collection
-│   ├── uploads/                # rooms/ (public), documents/ & receipts/ (private)
-│   ├── logs/                   # Structured JSON runtime & error logs
-│   ├── utils/                  # ApiError, ApiResponse, asyncHandler, logger
-│   ├── validators/             # express-validator request schemas
-│   ├── app.js
-│   ├── server.js
+│   │   │   ├── public/
+│   │   │   ├── auth/
+│   │   │   ├── customer/
+│   │   │   └── admin/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   └── styles/
 │   ├── .env.example
 │   └── package.json
-│
-├── docs/                       # 31 comprehensive documentation guides (00 to 30)
-├── .gitignore
-├── package.json                # Root helper scripts
+├── backend/
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── seeders/
+│   ├── services/
+│   ├── tests/
+│   ├── uploads/
+│   ├── utils/
+│   ├── validators/
+│   ├── .env.example
+│   ├── app.js
+│   └── server.js
+├── docs/
+├── package.json
 └── README.md
 ```
 
----
+## Getting Started
 
-## Setup & Running Locally (Windows 11 / macOS / Linux)
+### Prerequisites
 
-### 1. Prerequisites
-- Node.js `v20+` and npm `v10+`
-- MongoDB Community Server (local `mongodb://127.0.0.1:27017`) OR a MongoDB Atlas connection string
+- Node.js 20 or later
+- npm 10 or later
+- MongoDB Community Server, or a MongoDB Atlas connection string
 
-### 2. Install Dependencies
-```powershell
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/irfanmikky-coder/nixon-pg-management-system.git
+cd nixon-pg-management-system
+```
+
+### 2. Install dependencies
+
+Run this command from the project root:
+
+```bash
 npm run install:all
 ```
-Or separately:
-```powershell
+
+Alternatively, install the frontend and backend dependencies separately:
+
+```bash
 npm install --prefix backend
 npm install --prefix frontend
 ```
 
-### 3. Configure Environment Variables
-Copy `.env.example` files into `.env` (never commit real `.env` files):
+## Environment Configuration
+
+Create local environment files from the example files.
+
+**Windows PowerShell**
 ```powershell
 Copy-Item backend\.env.example backend\.env
 Copy-Item frontend\.env.example frontend\.env
 ```
-Edit `backend\.env` with your `MONGODB_URI`, a strong `JWT_SECRET`, and initial `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
 
-### 4. Seed Database
-Seed the 5 floors, 25 rooms, 80 beds, and initial Admin account:
-```powershell
+**macOS / Linux**
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
+
+Configure the values in `backend/.env`:
+
+- `MONGODB_URI`: your local MongoDB URI or MongoDB Atlas connection string.
+- `JWT_SECRET`: a strong, random secret (at least 32 characters for production).
+- `CLIENT_URL`: the frontend origin, normally `http://localhost:5173` for local development.
+- `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`: credentials for the initial admin account created by the seed command.
+
+The frontend example uses `VITE_API_BASE_URL=/api` for the Vite development proxy.
+
+**Keep real `.env` files and credentials private. Never commit secrets to Git.**
+
+## Run the Application
+
+### 1. Seed the database
+
+From the project root:
+
+```bash
 npm run seed
 ```
-Optional — also seed clearly fictional demo customers, allocations, bookings, rent records, expenses, and maintenance:
-```powershell
+
+The standard seed creates the building structure (5 floors, 25 rooms, and 80 beds) and the initial admin account.
+
+Optional fictional demo data can be added with:
+
+```bash
 npm run seed:demo
 ```
 
-### 5. Run Backend & Frontend
-Terminal 1 (Backend API on port `5000`):
-```powershell
+### 2. Start the backend
+
+Open a terminal at the project root:
+
+```bash
 npm run dev:backend
 ```
-Terminal 2 (Frontend Vite dev server on port `5173`):
-```powershell
+
+The backend API runs on `http://localhost:5000`.
+
+### 3. Start the frontend
+
+Open a second terminal at the project root:
+
+```bash
 npm run dev:frontend
 ```
 
-### 6. Run Automated Tests & Frontend Build
-```powershell
-npm test
+The Vite development server runs on `http://localhost:5173`.
+
+### 4. Build the frontend
+
+To verify the frontend production build:
+
+```bash
 npm run build:frontend
 ```
 
----
+## Testing and Verification
 
-## Documentation Index
+Run the backend automated test suite from the project root:
 
-All 31 technical, verification, and viva-preparation guides live under [`docs/`](docs):
-- [00_PROJECT_OVERVIEW.md](docs/00_PROJECT_OVERVIEW.md) — Vision, scope, and objectives
-- [01_REQUIREMENTS.md](docs/01_REQUIREMENTS.md) — Functional, non-functional, and use cases
-- [02_SYSTEM_ARCHITECTURE.md](docs/02_SYSTEM_ARCHITECTURE.md) — Architecture & request flow
-- [03_SYSTEM_DESIGN.md](docs/03_SYSTEM_DESIGN.md) — Workflows & UML diagrams
-- [04_DATABASE_DESIGN.md](docs/04_DATABASE_DESIGN.md) — Schemas, indexes & ER diagram
-- [05_MONGODB_INTEGRATION.md](docs/05_MONGODB_INTEGRATION.md) — Mongoose connection & health checks
-- [06_DATABASE_SEEDING.md](docs/06_DATABASE_SEEDING.md) — Idempotent seeding & reset safety
-- [07_AUTHENTICATION_FLOW.md](docs/07_AUTHENTICATION_FLOW.md) — Registration, login, bcrypt & JWT
-- [08_AUTHORIZATION_AND_MIDDLEWARE.md](docs/08_AUTHORIZATION_AND_MIDDLEWARE.md) — Middleware pipeline & RBAC
-- [09_API_DOCUMENTATION.md](docs/09_API_DOCUMENTATION.md) — Full REST endpoint reference
-- [10_CRUD_OPERATIONS.md](docs/10_CRUD_OPERATIONS.md) — CRUD patterns for every resource
-- [11_FLOOR_ROOM_BED_MANAGEMENT.md](docs/11_FLOOR_ROOM_BED_MANAGEMENT.md) — Building hierarchy & availability rules
-- [12_CUSTOMER_MODULE.md](docs/12_CUSTOMER_MODULE.md) — Customer discovery, filters & requests
-- [13_ADMIN_MODULE.md](docs/13_ADMIN_MODULE.md) — Admin operations & workflows
-- [14_BOOKING_AND_ALLOCATION_FLOW.md](docs/14_BOOKING_AND_ALLOCATION_FLOW.md) — Approval, concurrency & vacating
-- [15_RENT_AND_PAYMENT_MANAGEMENT.md](docs/15_RENT_AND_PAYMENT_MANAGEMENT.md) — Billing, partial payments & receipts
-- [16_EXPENSE_AND_MAINTENANCE.md](docs/16_EXPENSE_AND_MAINTENANCE.md) — Expenses & repair tracking
-- [17_DASHBOARD_AND_ANALYTICS.md](docs/17_DASHBOARD_AND_ANALYTICS.md) — Aggregations, KPIs & Recharts
-- [18_FILE_HANDLING.md](docs/18_FILE_HANDLING.md) — Multer uploads & path traversal safety
-- [19_VALIDATION_AND_ERROR_HANDLING.md](docs/19_VALIDATION_AND_ERROR_HANDLING.md) — Validators & centralized errors
-- [20_SECURITY_GUIDELINES.md](docs/20_SECURITY_GUIDELINES.md) — Defense-in-depth & data privacy
-- [21_TESTING_GUIDE.md](docs/21_TESTING_GUIDE.md) — Automated tests & Postman guide
-- [22_SETUP_AND_INSTALLATION.md](docs/22_SETUP_AND_INSTALLATION.md) — Step-by-step setup (Windows 11)
-- [23_ENVIRONMENT_VARIABLES.md](docs/23_ENVIRONMENT_VARIABLES.md) — Every env var explained
-- [24_GIT_AND_GITHUB_WORKFLOW.md](docs/24_GIT_AND_GITHUB_WORKFLOW.md) — Branching & collaboration
-- [25_SIX_MEMBER_TEAM_DIVISION.md](docs/25_SIX_MEMBER_TEAM_DIVISION.md) — 6-member module ownership
-- [26_VIVA_EXPLANATION.md](docs/26_VIVA_EXPLANATION.md) — Viva walkthrough & Q&A
-- [27_USER_MANUAL.md](docs/27_USER_MANUAL.md) — Admin & Customer guide
-- [28_FUTURE_ENHANCEMENTS.md](docs/28_FUTURE_ENHANCEMENTS.md) — Roadmap beyond current release
-- [29_END_TO_END_VERIFICATION.md](docs/29_END_TO_END_VERIFICATION.md) — Live MongoDB Atlas E2E verification report
-- [30_FINAL_PRODUCTION_AUDIT.md](docs/30_FINAL_PRODUCTION_AUDIT.md) — Final production-readiness audit
+```bash
+npm test
+```
 
----
+The backend tests use Node.js's built-in test runner, Supertest, and mongodb-memory-server for isolated test database execution.
 
-## Six-Member Team Division
+The project verification documents record:
+- **20/20** backend automated integration tests passing.
+- **27/27** live API and business-rule verification assertions passing during the documented MongoDB Atlas verification.
+- A successful frontend production build.
 
-1. **Member 1:** Authentication, registration, login, JWT, bcrypt, and middleware
-2. **Member 2:** Floor, room, bed management and Mongoose schemas
-3. **Member 3:** Customer portal, room discovery, filtering, and availability UI
-4. **Member 4:** Booking requests, student/resident management, and bed allocation
-5. **Member 5:** Rent billing, manual payments, expenses, and maintenance
-6. **Member 6:** Admin dashboard analytics, reports, automated testing, and integration
+These are results recorded during the documented verification runs, not a claim that the checks have been re-run on every checkout. See [End-to-End Verification](docs/29_END_TO_END_VERIFICATION.md) for details.
 
----
+## Security
+
+Security-related implementation includes:
+- Password hashing with bcryptjs.
+- JWT authentication using HttpOnly cookies.
+- Role-based access control for admin and customer routes.
+- Helmet security headers.
+- CORS configuration and rate limiting.
+- Request validation and MongoDB operator sanitization.
+- Private handling for identity documents and receipts.
+
+Review [Security Guidelines](docs/20_SECURITY_GUIDELINES.md) before configuring or operating the application.
+
+## Documentation
+
+The `docs/` directory contains project requirements, architecture, database design, authentication, API details, workflows, setup instructions, testing guidance, user documentation, and verification reports.
+
+Useful starting points:
+
+- [Project Overview](docs/00_PROJECT_OVERVIEW.md)
+- [System Architecture](docs/02_SYSTEM_ARCHITECTURE.md)
+- [Database Design](docs/04_DATABASE_DESIGN.md)
+- [API Documentation](docs/09_API_DOCUMENTATION.md)
+- [Booking and Allocation Flow](docs/14_BOOKING_AND_ALLOCATION_FLOW.md)
+- [Security Guidelines](docs/20_SECURITY_GUIDELINES.md)
+- [Testing Guide](docs/21_TESTING_GUIDE.md)
+- [Setup and Installation](docs/22_SETUP_AND_INSTALLATION.md)
+- [Environment Variables](docs/23_ENVIRONMENT_VARIABLES.md)
+- [Project Ownership](docs/25_PROJECT_OWNERSHIP.md)
+- [End-to-End Verification](docs/29_END_TO_END_VERIFICATION.md)
+- [Final Production Audit](docs/30_FINAL_PRODUCTION_AUDIT.md)
+
+## Project Ownership
+
+NIXON PG was independently designed and developed by **Vanipenta Irfan**.
+
+Individual project work included frontend development, REST API implementation, database integration, authentication and authorization, room and bed management workflows, rent and payment features, testing, and technical documentation.
+
+See [Project Ownership](docs/25_PROJECT_OWNERSHIP.md) for the project scope and contribution summary.
 
 ## Project Status
 
-- **Backend REST API & Automated Tests:** Implemented and verified (`20/20` automated integration tests passing via `npm test --prefix backend` with `mongodb-memory-server`).
-- **MongoDB Atlas & Database Seeding:** Connected to MongoDB Atlas, seeded idempotently with **5 floors, 25 rooms, 80 beds, and 1 Admin account**, and verified across `27/27` live API & business-rule assertions ([`docs/29_END_TO_END_VERIFICATION.md`](docs/29_END_TO_END_VERIFICATION.md)).
-- **React Frontend & Production Build:** Implemented with mobile-responsive CSS/layouts and verified via `npm run build --prefix frontend` (`vite build`).
-- **Production-Readiness Audit:** Completed ([`docs/30_FINAL_PRODUCTION_AUDIT.md`](docs/30_FINAL_PRODUCTION_AUDIT.md)); automated Chrome DevTools UI inspection remains pending manual browser walkthrough.
+- Core frontend and backend features are implemented.
+- Backend automated tests and the frontend build have passed in the documented verification runs.
+- MongoDB Atlas seeding and live API verification are documented.
+- The production-readiness audit records that an interactive Chrome DevTools UI inspection was not executed; a manual browser walkthrough remains advisable before any public launch.
+- The project is documented for local setup. No hosted demo is currently provided.
+
+---
+
+**Developer:** [Vanipenta Irfan](https://github.com/irfanmikky-coder)  
+**GitHub:** [irfanmikky-coder](https://github.com/irfanmikky-coder)
